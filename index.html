@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM Lead Pipeline | Sahly Web</title><style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#0f1b2d;--mut:#64748b;--pri:#0ea5e9;--pri2:#0369a1;--bd:#e2e8f0;--ok:#16a34a;--bad:#dc2626;--sh:0 4px 20px rgba(15,27,45,.08)}
+[data-theme=dark]{--bg:#050d1f;--card:#0d1a33;--tx:#e6f0ff;--mut:#8aa0c0;--bd:#1b2c4d;--sh:0 4px 20px rgba(0,0,0,.4)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#22d3ee,#0369a1);display:inline-block}
+main{max-width:1100px;margin:0 auto;padding:24px}h1{margin:0 0 4px;font-size:26px}p.sub{margin:0 0 20px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:var(--sh)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;background:var(--pri);color:#fff}button:hover{background:var(--pri2)}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--bd)}button.ghost:hover{background:var(--bg)}button.bad{background:var(--bad)}button.sm{padding:5px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);font-size:14px}th{color:var(--mut);font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;background:var(--bg);border:1px solid var(--bd)}
+.stat{font-size:26px;font-weight:700}.mut{color:var(--mut)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.ok{color:var(--ok)}.neg{color:var(--bad)}.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden}.bar>b{display:block;height:100%;background:var(--pri)}
+footer{text-align:center;color:var(--mut);padding:30px;font-size:13px}
+@media print{header,footer,.noprint{display:none!important}body{background:#fff;color:#000}}
+</style></head><body>
+<header><div class="brand"><i></i><span>Sahly Web</span></div><button id="tt" class="ghost sm" title="Day / night">Day / Night</button></header>
+<main><h1>CRM Lead Pipeline</h1><p class="sub">Track leads through the sales stages and see the value in each stage.</p>
+<div class="card"><div class=row><input id="n" placeholder="Lead name" style="flex:1"><input id="co" placeholder="Company" style="flex:1"><input id="v" type="number" placeholder="Deal value" style="width:140px"><button id="add">Add lead</button></div></div><br>
+<input id="q" placeholder="Search leads..." style="max-width:320px"><br><br><div class="grid g4" id="cols"></div></main><footer>Built by Sahly Web. Fast, modern websites and web systems.</footer>
+<script>const K='crm_';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('sw_'+K+k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem('sw_'+K+k,JSON.stringify(v))};
+const uid=()=>Math.random().toString(36).slice(2,9),money=n=>'$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function theme(t){document.documentElement.dataset.theme=t;localStorage.setItem('sw_theme',t)}
+theme(localStorage.getItem('sw_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#tt').onclick=()=>theme(document.documentElement.dataset.theme=='dark'?'light':'dark');
+function csv(name,rows){const t=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name;a.click()}
+
+
+const ST=['New','Contacted','Proposal','Won'];let D=store.get('d',[{id:'1',n:'Sara Nabil',co:'Nile Foods',v:4500,s:0},{id:'2',n:'Karim Adel',co:'Delta Clinic',v:2800,s:1},{id:'3',n:'Laila Samir',co:'Cairo Estates',v:9000,s:2},{id:'4',n:'Tarek Mostafa',co:'Giza Gym',v:1500,s:3}]);
+function draw(){store.set('d',D);const q=$('#q').value.toLowerCase(),f=D.filter(d=>(d.n+d.co).toLowerCase().includes(q));$('#cols').innerHTML=ST.map((s,i)=>{const l=f.filter(d=>d.s==i);return `<div class=card><div class="row sp"><b>${s}</b><span class=pill>${l.length}</span></div><div class="mut">${money(l.reduce((a,d)=>a+ +d.v,0))}</div>${l.map(d=>`<div class=card style="padding:10px;margin-top:8px"><b>${esc(d.n)}</b><div class=mut>${esc(d.co)}</div><div class="row sp"><b>${money(d.v)}</b><span class=row>${i>0?`<button class="sm ghost" data-b=${d.id}>&larr;</button>`:''}${i<3?`<button class=sm data-f=${d.id}>&rarr;</button>`:''}<button class="sm ghost" data-x=${d.id}>x</button></span></div></div>`).join('')}</div>`}).join('');
+$$('[data-f]').forEach(b=>b.onclick=()=>{D.find(d=>d.id==b.dataset.f).s++;draw()});$$('[data-b]').forEach(b=>b.onclick=()=>{D.find(d=>d.id==b.dataset.b).s--;draw()});$$('[data-x]').forEach(b=>b.onclick=()=>{D=D.filter(d=>d.id!=b.dataset.x);draw()})}
+$('#add').onclick=()=>{if(!$('#n').value.trim())return;D.push({id:uid(),n:$('#n').value,co:$('#co').value,v:+$('#v').value||0,s:0});$('#n').value=$('#co').value=$('#v').value='';draw()};$('#q').oninput=draw;draw();</script></body></html>
